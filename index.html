@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ro">
 <head>
@@ -6,77 +7,261 @@
 <meta name="theme-color" content="#111827">
 <title>SORIN STUDIO — Atelier creativ</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--muted:#aab5cc;--line:#2b3855;--accent:#f4b942;--text:#f7f8fc}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a31,#080c18 65%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:30px 18px 22px;text-align:center;border-bottom:1px solid var(--line)}.eyebrow{color:var(--accent);letter-spacing:.18em;font-size:.75rem;font-weight:800}h1{margin:7px 0;font-size:clamp(2rem,8vw,3rem);letter-spacing:.04em}header p{margin:0;color:var(--muted)}
-main{max-width:900px;margin:22px auto;padding:0 14px 40px}.panel{background:rgba(21,29,50,.96);border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0;box-shadow:0 12px 35px #0003}
-h2{font-size:1.15rem;margin:0 0 14px;color:var(--accent)}label{display:block;font-weight:650;margin:13px 0 6px}
-input,select,textarea{width:100%;border:1px solid #3b4968;border-radius:11px;background:#0d1426;color:var(--text);padding:12px;font:inherit}
-textarea{min-height:110px;resize:vertical}button{border:0;border-radius:12px;padding:12px 16px;font:700 1rem system-ui;cursor:pointer}
-.primary{background:var(--accent);color:#171717;width:100%;margin-top:16px}.secondary{background:#263653;color:white;border:1px solid #435575;margin:5px 5px 0 0}.actions{display:flex;flex-wrap:wrap;margin-top:12px}
-.output{white-space:pre-wrap;background:#0c1324;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;color:#e8edf8;overflow-wrap:anywhere}
-.note{color:var(--muted);font-size:.9rem}.scene{border-top:1px solid var(--line);padding:14px 0}.scene h3{margin:0 0 7px;color:#fff}.scene p{margin:5px 0}.pill{display:inline-block;border:1px solid #435575;border-radius:30px;padding:3px 9px;color:var(--muted);font-size:.8rem}
+:root{color-scheme:dark;--panel:#151d32;--muted:#aab5cc;--line:#2b3855;--accent:#f4b942;--text:#f7f8fc}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#111a31,#080c18 65%);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+header{text-align:center;padding:30px 18px;border-bottom:1px solid var(--line)}
+header small{color:var(--accent);letter-spacing:3px;font-weight:bold}
+h1{margin:8px 0;font-size:clamp(2rem,8vw,3rem)}
+header p,.note{color:var(--muted)}
+main{max-width:900px;margin:22px auto;padding:0 14px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0}
+h2{font-size:1.15rem;color:var(--accent);margin:0 0 14px}
+label{display:block;font-weight:650;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #3b4968;border-radius:11px;background:#0d1426;color:white;padding:12px;font:inherit}
+textarea{min-height:110px}
+button,.primary{border:0;border-radius:12px;padding:12px 16px;font:700 1rem system-ui;cursor:pointer}
+.primary{display:block;background:var(--accent);color:#171717;width:100%;margin-top:16px;text-align:center;text-decoration:none}
+.secondary{background:#263653;color:white;border:1px solid #435575;margin:5px 5px 0 0}
+.actions{display:flex;flex-wrap:wrap;margin-top:12px}
+.output{white-space:pre-wrap;background:#0c1324;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;overflow-wrap:anywhere}
+.note{font-size:.9rem}
+video{width:100%;margin-top:12px;border-radius:12px;background:#000}
 footer{text-align:center;color:var(--muted);padding:15px;font-size:.85rem}
 </style>
 </head>
 <body>
-<header><div class="eyebrow">ATELIER CREATIV</div><h1>SORIN STUDIO</h1><p>Povești • Scenarii • Scene video • Narațiune</p></header>
+<header>
+<small>ATELIER CREATIV</small>
+<h1>SORIN STUDIO</h1>
+<p>Povești • Scenarii • Scene video • Narațiune</p>
+</header>
 <main>
+
 <section class="panel">
 <h2>01 / PROIECT NOU</h2>
 <label for="genre">Genul poveștii</label>
-<select id="genre"><option>Acțiune și aventură</option><option>Comedie</option><option>Dramă</option><option>Mister și investigație</option><option>Fantastic</option><option>Științifico-fantastic</option><option>Romantic</option><option>Thriller</option></select>
+<select id="genre">
+<option>Acțiune și aventură</option>
+<option>Comedie</option>
+<option>Dramă</option>
+<option>Mister și investigație</option>
+<option>Fantastic</option>
+<option>Științifico-fantastic</option>
+<option>Romantic</option>
+<option>Thriller</option>
+</select>
 <label for="duration">Durata dorită</label>
-<select id="duration"><option value="5">5 minute</option><option value="10">10 minute</option><option value="20">20 minute</option><option value="40">Film lung (aprox. 40 minute)</option></select>
-<label for="hero">Personaj principal</label><input id="hero" value="Sorin">
-<label for="place">Locul acțiunii</label><input id="place" value="București">
-<label for="idea">Despre ce să fie povestea?</label><textarea id="idea">Un polițist român luptă împotriva unei rețele de criminali.</textarea>
-<label for="look">Stil vizual</label><select id="look"><option>Cinematografic realist</option><option>Film de acțiune spectaculos</option><option>Documentar realist</option><option>Animație 3D</option><option>Film noir</option></select>
+<select id="duration">
+<option value="5">5 minute</option>
+<option value="10">10 minute</option>
+<option value="20">20 minute</option>
+<option value="40">Film lung (aprox. 40 minute)</option>
+</select>
+<label for="hero">Personaj principal</label>
+<input id="hero" value="Sorin">
+<label for="place">Locul acțiunii</label>
+<input id="place" value="București">
+<label for="idea">Despre ce să fie povestea?</label>
+<textarea id="idea">Un polițist român luptă împotriva unei rețele de criminali.</textarea>
+<label for="look">Stil vizual</label>
+<select id="look">
+<option>Cinematografic realist</option>
+<option>Film de acțiune spectaculos</option>
+<option>Documentar realist</option>
+<option>Animație 3D</option>
+<option>Film noir</option>
+</select>
 <button class="primary" id="create">Creează povestea și scenele</button>
-<p class="note">Aplicația rulează gratuit în browser și nu cere cont, card sau abonament. Textul este compus local din șabloane; nu este un generator AI conectat la un model extern.</p>
+<p class="note">Generator de povești local, gratuit, fără cont sau card. Nu generează singur videoclipuri.</p>
 </section>
+
 <section class="panel">
-<h2>02 / REZULTAT</h2><div id="story" class="output">Povestea ta va apărea aici. Completează detaliile și apasă „Creează povestea și scenele”.</div>
-<div class="actions"><button class="secondary" id="copyStory">Copiază povestea</button><button class="secondary" id="downloadStory">Descarcă TXT</button></div>
+<h2>02 / REZULTAT</h2>
+<div id="story" class="output">Povestea ta va apărea aici.</div>
+<div class="actions">
+<button class="secondary" id="copyStory">Copiază povestea</button>
+<button class="secondary" id="downloadStory">Descarcă TXT</button>
+</div>
 </section>
+
 <section class="panel">
-<h2>03 / CONTINUITATE</h2><p class="note">Fișa personajului trebuie repetată în fiecare prompt pentru a ajuta la păstrarea aceleiași înfățișări.</p><div id="character" class="output">Fișa personajului va apărea aici.</div>
+<h2>03 / CONTINUITATE</h2>
+<p class="note">Fișa personajului pentru păstrarea aceleiași înfățișări în scene.</p>
+<div id="character" class="output">Fișa personajului va apărea aici.</div>
 </section>
+
 <section class="panel">
-<h2>04 / GENERATOR VIDEO</h2><p class="note">Prompturi separate pentru fiecare scenă, pregătite pentru copiere într-un serviciu video extern, de exemplu Google Flow. Serviciul extern poate avea limite sau costuri proprii.</p>
+<h2>04 / PROMPTURI VIDEO</h2>
+<p class="note">Prompturi separate pentru fiecare scenă, pregătite pentru un generator video extern.</p>
 <div id="prompts" class="output">Mai întâi creează povestea.</div>
-<div class="actions"><button class="secondary" id="copyPrompts">Copiază toate prompturile</button><button class="secondary" id="downloadPrompts">Descarcă prompturile TXT</button></div>
+<div class="actions">
+<button class="secondary" id="copyPrompts">Copiază prompturile</button>
+<button class="secondary" id="downloadPrompts">Descarcă prompturile TXT</button>
+</div>
 </section>
+
+<section class="panel">
+<h2>05 / STUDIO VIDEO RAPHAEL</h2>
+<p class="note">Deschide Raphael pentru a crea clipuri video din prompturile pregătite mai sus.</p>
+<a class="primary" href="https://raphael.app/ai-video-generator" target="_blank" rel="noopener">Deschide Raphael AI</a>
+<p class="note">După generare, descarcă videoclipurile în telefon și selectează-le aici pentru redare.</p>
+<label for="videoFiles">Alege videoclipurile din telefon</label>
+<input id="videoFiles" type="file" accept="video/*" multiple>
+<label for="videoChoice">Alege clipul</label>
+<select id="videoChoice" disabled>
+<option value="">Niciun videoclip selectat</option>
+</select>
+<video id="clipPlayer" controls playsinline></video>
+<p class="note" id="videoStatus">Clipurile sunt redate din telefonul tău. Nu sunt încărcate pe site.</p>
+</section>
+
 <footer>SORIN STUDIO · Versiune gratuită pentru telefon</footer>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
-let storyText="", promptText="", sceneData=[];
+let storyText="";
+let promptText="";
+let scenes=[];
+
 function make(){
- const genre=$("genre").value, duration=+$("duration").value, hero=$("hero").value.trim()||"Sorin", place=$("place").value.trim()||"România", idea=$("idea").value.trim()||"O aventură neașteptată", look=$("look").value;
+ const genre=$("genre").value;
+ const duration=+$("duration").value;
+ const hero=$("hero").value.trim()||"Sorin";
+ const place=$("place").value.trim()||"București";
+ const idea=$("idea").value.trim()||"O aventură neașteptată";
+ const look=$("look").value;
+
  const count=duration<=5?5:duration<=10?7:duration<=20?10:14;
+
  const beats=[
-  ["Un început neașteptat",`${hero} descoperă un indiciu care schimbă cursul zilei.`, "Ceva nu se leagă. Trebuie să aflu adevărul."],
-  ["Urmele",`${hero} urmărește primele indicii prin ${place} și observă că cineva îl supraveghează.`, "Nu sunt singurul care caută răspunsuri."],
-  ["Un aliat",`${hero} primește ajutorul unei persoane de încredere, care îi oferă o informație importantă.`, "Dacă lucrăm împreună, avem o șansă."],
-  ["Pericolul se apropie",`Planul este descoperit, iar ${hero} trebuie să ia o decizie rapidă.`, "Nu mă voi opri acum."],
-  ["Confruntarea",`${hero} ajunge față în față cu principalul adversar într-un moment tensionat.`, "S-a terminat. Adevărul trebuie să iasă la iveală."],
-  ["Adevărul",`Indiciile se leagă, iar motivul din spatele evenimentelor devine clar.`, "Acum înțeleg ce s-a întâmplat."],
-  ["Finalul",`${hero} încheie misiunea, dar ultimul detaliu lasă loc unei noi aventuri.`, "Aceasta a fost doar prima parte."]
+ ["Un început neașteptat",`${hero} descoperă un indiciu care schimbă cursul zilei.`,"Trebuie să aflu adevărul."],
+ ["Urmele",`${hero} urmărește primele indicii prin ${place}.`,"Cineva mă urmărește."],
+ ["Un aliat",`${hero} primește ajutorul unei persoane de încredere.`,"Împreună avem o șansă."],
+ ["Pericolul",`Planul este descoperit, iar ${hero} trebuie să ia o decizie rapidă.`,"Nu mă voi opri acum."],
+ ["Confruntarea",`${hero} ajunge față în față cu principalul adversar.`,"Adevărul trebuie să iasă la iveală."],
+ ["Adevărul",`Indiciile se leagă, iar misterul devine clar.`,"Acum înțeleg ce s-a întâmplat."],
+ ["Finalul",`${hero} încheie misiunea, dar apare un nou indiciu.`,"Aceasta a fost doar prima parte."]
  ];
- sceneData=Array.from({length:count},(_,i)=>{const b=beats[i%beats.length];return {n:i+1,title:b[0],action:b[1],dialog:b[2]};});
- const char=`PERSONAJ PRINCIPAL: ${hero}. Personaj român, adult, cu aspect realist și consecvent. Păstrează aceeași față, vârstă aparentă, coafură, constituție, voce, accent românesc și îmbrăcăminte în toate scenele. ${hero} poartă aceeași ținută pe tot parcursul filmului. Nu schimba identitatea vizuală între cadre.`;
- $("character").textContent=char;
- storyText=`SORIN STUDIO — ${genre.toUpperCase()}\nTitlu: ${idea.slice(0,55)}\nDurată dorită: ${duration} minute\nLocul acțiunii: ${place}\n\nIDEA CENTRALĂ\n${idea}\n\nPOVESTE\nÎn ${place}, ${hero} este atras într-o situație care pare la început obișnuită. Un indiciu neașteptat îl conduce spre o serie de evenimente tot mai periculoase. Pe măsură ce adevărul iese la iveală, ${hero} trebuie să aleagă între calea ușoară și ceea ce știe că este corect. După o confruntare decisivă, misterul principal este lămurit, însă un ultim indiciu anunță o posibilă continuare.\n\nSCENE\n`+sceneData.map(s=>`SCENA ${s.n} — ${s.title}\n${s.action}\nDialog: „${s.dialog}”`).join("\n\n");
+
+ scenes=Array.from({length:count},(_,i)=>{
+  const b=beats[i%beats.length];
+  return {n:i+1,title:b[0],action:b[1],dialog:b[2]};
+ });
+
+ const character=`PERSONAJ PRINCIPAL: ${hero}. Adult român, aspect realist și consecvent. Păstrează aceeași față, vârstă aparentă, coafură, constituție, voce, accent românesc și îmbrăcăminte în toate scenele. Nu schimba identitatea vizuală între cadre.`;
+
+ $("character").textContent=character;
+
+ storyText=`SORIN STUDIO — ${genre.toUpperCase()}
+Titlu: ${idea.slice(0,55)}
+Durată dorită: ${duration} minute
+Locul acțiunii: ${place}
+
+IDEA CENTRALĂ
+${idea}
+
+POVESTE
+În ${place}, ${hero} este atras într-o situație neașteptată. Un indiciu îl conduce spre o serie de evenimente tot mai periculoase. Pe măsură ce adevărul iese la iveală, ${hero} trebuie să aleagă între calea ușoară și ceea ce știe că este corect. După o confruntare decisivă, misterul principal este lămurit, însă un ultim indiciu anunță o posibilă continuare.
+
+SCENE
+
+`+scenes.map(s=>`SCENA ${s.n} — ${s.title}
+${s.action}
+Dialog: „${s.dialog}”`).join("\n\n");
+
  $("story").textContent=storyText;
- promptText=sceneData.map(s=>`SCENA ${s.n}: ${s.title}\n${char}\nACȚIUNE: ${s.action}\nDIALOG ÎN ROMÂNĂ: ${s.dialog}\nCADRU: ${place}, atmosferă de ${genre.toLowerCase()}, ${look.toLowerCase()}, imagine cinematografică, mișcare naturală a camerei, lumină realistă, detalii clare.\nCONTINUITATE: păstrează exact același personaj, aceeași voce și aceeași ținută. Fără subtitrări generate, fără text pe ecran, fără schimbări de chip.`).join("\n\n--------------------\n\n");
+
+ promptText=scenes.map(s=>`SCENA ${s.n}: ${s.title}
+${character}
+ACȚIUNE: ${s.action}
+DIALOG ÎN ROMÂNĂ: ${s.dialog}
+CADRU: ${place}, atmosferă de ${genre.toLowerCase()}, ${look.toLowerCase()}, imagine cinematografică, mișcare naturală a camerei, lumină realistă.
+CONTINUITATE: păstrează același personaj, aceeași voce și aceeași ținută. Fără text pe ecran.`).join("\n\n--------------------\n\n");
+
  $("prompts").textContent=promptText;
 }
-function download(name,text){if(!text){alert("Creează mai întâi povestea.");return;}const a=document.createElement("a"),u=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+
+function download(name,content){
+ if(!content){
+  alert("Creează mai întâi povestea.");
+  return;
+ }
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
+ a.href=url;
+ a.download=name;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function copyText(content){
+ if(!content){
+  alert("Creează mai întâi povestea.");
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(content);
+  alert("Text copiat.");
+ }catch(e){
+  alert("Copierea nu este disponibilă. Folosește butonul Descarcă TXT.");
+ }
+}
+
 $("create").addEventListener("click",make);
-$("copyStory").addEventListener("click",async()=>{if(!storyText)return alert("Creează mai întâi povestea.");try{await navigator.clipboard.writeText(storyText);alert("Povestea a fost copiată.");}catch(e){alert("Copierea nu este disponibilă. Folosește Descarcă TXT.");}});
-$("copyPrompts").addEventListener("click",async()=>{if(!promptText)return alert("Creează mai întâi povestea.");try{await navigator.clipboard.writeText(promptText);alert("Prompturile au fost copiate.");}catch(e){alert("Copierea nu este disponibilă. Folosește Descarcă prompturile TXT.");}});
+$("copyStory").addEventListener("click",()=>copyText(storyText));
+$("copyPrompts").addEventListener("click",()=>copyText(promptText));
 $("downloadStory").addEventListener("click",()=>download("sorin-studio-poveste.txt",storyText));
 $("downloadPrompts").addEventListener("click",()=>download("sorin-studio-prompturi-video.txt",promptText));
+
+let videoUrls=[];
+
+$("videoFiles").addEventListener("change",function(){
+ const files=Array.from(this.files||[]);
+ const choice=$("videoChoice");
+ const player=$("clipPlayer");
+
+ videoUrls.forEach(url=>URL.revokeObjectURL(url));
+ videoUrls=[];
+
+ choice.innerHTML="";
+ player.removeAttribute("src");
+ player.load();
+
+ if(!files.length){
+  choice.disabled=true;
+  choice.innerHTML='<option value="">Niciun videoclip selectat</option>';
+  $("videoStatus").textContent="Nu ai selectat niciun videoclip.";
+  return;
+ }
+
+ files.forEach((file,index)=>{
+  const url=URL.createObjectURL(file);
+  videoUrls.push(url);
+  const option=document.createElement("option");
+  option.value=String(index);
+  option.textContent=file.name;
+  choice.appendChild(option);
+ });
+
+ choice.disabled=false;
+ choice.value="0";
+ player.src=videoUrls[0];
+ player.load();
+ $("videoStatus").textContent=files.length+" videoclip(uri) selectat(e).";
+});
+
+$("videoChoice").addEventListener("change",function(){
+ const index=Number(this.value);
+ if(!videoUrls[index])return;
+ $("clipPlayer").src=videoUrls[index];
+ $("clipPlayer").load();
+});
+
+window.addEventListener("beforeunload",()=>{
+ videoUrls.forEach(url=>URL.revokeObjectURL(url));
+});
 </script>
-</body></html>
+</body>
+</html>
