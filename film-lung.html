@@ -142,7 +142,7 @@ start.onclick=async()=>{
    }else if(file.type.startsWith('video/')){
     const video=document.createElement('video');
     const url=URL.createObjectURL(file);
-    video.src=url;video.playsInline=true;
+    video.src=url;video.muted=true;video.volume=0;video.playsInline=true;
     await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject;});
     await video.play();
     while(!video.ended){
