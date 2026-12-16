@@ -22,22 +22,21 @@ canvas{width:100%;background:#000}
 <main>
 <h1>🎬 SORIN STUDIO</h1>
 <h2>Atelier pentru filme lungi</h2>
-<p>Transformă fotografiile și videoclipurile tale într-un film.</p>
+<p>Filme cu fotografii, videoclipuri, voce și muzică.</p>
 
 <section>
 <h3>1. Povestea ta</h3>
-<label>Scrie sau lipește povestea</label>
-<textarea id="story" placeholder="Scrie povestea filmului aici..."></textarea>
+<textarea id="story" placeholder="Scrie povestea filmului..."></textarea>
 </section>
 
 <section>
 <h3>2. Materialele filmului</h3>
-<label>Alege fotografii și videoclipuri din telefon</label>
+<label>Fotografii și videoclipuri</label>
 <input id="files" type="file" accept="image/*,video/*" multiple>
-<label>Cât să dureze fiecare fotografie?</label>
+<label>Durata fiecărei fotografii</label>
 <select id="duration">
 <option value="5">5 secunde</option>
-<option value="10">10 secunde</option>
+<option value="10" selected>10 secunde</option>
 <option value="20">20 secunde</option>
 <option value="30">30 secunde</option>
 <option value="60">1 minut</option>
@@ -47,16 +46,26 @@ canvas{width:100%;background:#000}
 </section>
 
 <section>
-<h3>3. Creează filmul</h3>
+<h3>3. Sunetul filmului</h3>
+<label>Înregistrarea vocii tale</label>
+<input id="voice" type="file" accept="audio/*">
+<label>Muzica de fundal</label>
+<input id="music" type="file" accept="audio/*">
+</section>
+
+<section>
+<h3>4. Creează filmul</h3>
 <canvas id="screen" width="1280" height="720"></canvas>
-<p id="status">Alege materialele pentru film.</p>
-<button id="start">CREEAZĂ FILMUL</button>
+<p id="status">Alege materialele și sunetul.</p>
+<button id="start">CREEAZĂ FILMUL CU SUNET</button>
 <a id="download" style="display:none;color:#f5c451" download="sorin-film.webm">Descarcă filmul</a>
 </section>
-<small>Fotografiile primesc efect de mișcare. Videoclipurile își păstrează mișcarea originală. Filmele foarte lungi pot depăși memoria telefonului. Încearcă întâi un film scurt.</small>
+<small>Fotografiile primesc mișcare. Vocea și muzica sunt adăugate în film. Încearcă întâi un test scurt.</small>
 </main>
 <script>
 const files=document.getElementById('files');
+const voiceFile=document.getElementById('voice');
+const musicFile=document.getElementById('music');
 const canvas=document.getElementById('screen');
 const ctx=canvas.getContext('2d');
 const status=document.getElementById('status');
@@ -65,61 +74,90 @@ const download=document.getElementById('download');
 
 start.onclick=async()=>{
  const items=[...files.files];
- if(!items.length){status.textContent='Alege mai întâi fotografii sau videoclipuri.';return;}
- if(!canvas.captureStream||!window.MediaRecorder){status.textContent='Browserul nu permite crearea filmului. Încearcă în Chrome.';return;}
+ if(!items.length){status.textContent='Alege fotografii sau videoclipuri.';return;}
+ if(!voiceFile.files.length&&!musicFile.files.length){status.textContent='Alege o înregistrare vocală sau muzică.';return;}
+ if(!canvas.captureStream||!window.MediaRecorder){status.textContent='Browserul nu permite exportul video.';return;}
  start.disabled=true;
  download.style.display='none';
- const stream=canvas.captureStream(25);
- let recorder;
- try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}
- catch(e){recorder=new MediaRecorder(stream);}
- const chunks=[];
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
- recorder.onstop=()=>{
-  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-  download.href=url;
-  download.style.display='block';
-  download.textContent='⬇ Descarcă filmul';
-  status.textContent='Filmul este gata!';
-  start.disabled=false;
- };
- recorder.start();
- const seconds=Number(document.getElementById('duration').value);
- const title=document.getElementById('title').value;
- for(let i=0;i<items.length;i++){
-  const file=items[i];
-  status.textContent='Se pregătește scena '+(i+1)+' din '+items.length;
-  if(file.type.startsWith('image/')){
-   const img=new Image();
-   const url=URL.createObjectURL(file);
-   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
-   const end=Date.now()+seconds*1000;
-   while(Date.now()<end){
-    const p=1-(end-Date.now())/(seconds*1000);
-    ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
-    const scale=1.05+p*.12;
-    const w=img.width*scale,h=img.height*scale;
-    const fit=Math.max(1280/w,720/h);
-    ctx.drawImage(img,(1280-w*fit)/2,(720-h*fit)/2,w*fit,h*fit);
-    ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,620,1280,100);
-    ctx.fillStyle='white';ctx.font='bold 42px Arial';ctx.fillText(title,45,680);
-    await new Promise(r=>setTimeout(r,40));
-   }
-   URL.revokeObjectURL(url);
-  }else if(file.type.startsWith('video/')){
-   const video=document.createElement('video');
-   const url=URL.createObjectURL(file);
-   video.src=url;video.muted=true;video.playsInline=true;
-   await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject;});
-   await video.play();
-   while(!video.ended){
-    ctx.drawImage(video,0,0,1280,720);
-    await new Promise(r=>setTimeout(r,40));
-   }
-   video.pause();URL.revokeObjectURL(url);
+ let audioContext,voice,music;
+ try{
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  await audioContext.resume();
+  const destination=audioContext.createMediaStreamDestination();
+  if(voiceFile.files[0]){
+   voice=new Audio(URL.createObjectURL(voiceFile.files[0]));
+   const source=audioContext.createMediaElementSource(voice);
+   source.connect(destination);
+   source.connect(audioContext.destination);
   }
+  if(musicFile.files[0]){
+   music=new Audio(URL.createObjectURL(musicFile.files[0]));
+   music.loop=true;
+   music.volume=0.25;
+   const source=audioContext.createMediaElementSource(music);
+   source.connect(destination);
+   source.connect(audioContext.destination);
+  }
+  const stream=canvas.captureStream(25);
+  destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  let recorder;
+  try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}
+  catch(e){recorder=new MediaRecorder(stream);}
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+   const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+   download.href=url;
+   download.style.display='block';
+   download.textContent='⬇ Descarcă filmul cu sunet';
+   status.textContent='Filmul cu sunet este gata!';
+   start.disabled=false;
+   if(audioContext)audioContext.close();
+  };
+  recorder.start();
+  if(voice)await voice.play();
+  if(music)await music.play();
+  const seconds=Number(document.getElementById('duration').value);
+  const title=document.getElementById('title').value;
+  for(let i=0;i<items.length;i++){
+   const file=items[i];
+   status.textContent='Se pregătește scena '+(i+1)+' din '+items.length;
+   if(file.type.startsWith('image/')){
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+    const end=Date.now()+seconds*1000;
+    while(Date.now()<end){
+     const p=1-(end-Date.now())/(seconds*1000);
+     ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
+     const scale=1.05+p*.12;
+     const w=img.width*scale,h=img.height*scale;
+     const fit=Math.max(1280/w,720/h);
+     ctx.drawImage(img,(1280-w*fit)/2,(720-h*fit)/2,w*fit,h*fit);
+     ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,620,1280,100);
+     ctx.fillStyle='white';ctx.font='bold 42px Arial';ctx.fillText(title,45,680);
+     await new Promise(r=>setTimeout(r,40));
+    }
+    URL.revokeObjectURL(url);
+   }else if(file.type.startsWith('video/')){
+    const video=document.createElement('video');
+    const url=URL.createObjectURL(file);
+    video.src=url;video.playsInline=true;
+    await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject;});
+    await video.play();
+    while(!video.ended){
+     ctx.drawImage(video,0,0,1280,720);
+     await new Promise(r=>setTimeout(r,40));
+    }
+    video.pause();URL.revokeObjectURL(url);
+   }
+  }
+  recorder.stop();
+ }catch(error){
+  status.textContent='Eroare la adăugarea sunetului. Verifică fișierele audio.';
+  start.disabled=false;
+  if(audioContext)audioContext.close();
  }
- recorder.stop();
 };
 </script>
 </body>
