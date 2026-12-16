@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SORIN STUDIO - Editor Video</title>
+<style>
+body{background:#101827;color:white;font-family:Arial;padding:18px}
+h1{color:#38bdf8}
+section{background:#1e293b;padding:16px;border-radius:12px;margin:15px 0}
+button{background:#0284c7;color:white;border:0;padding:12px;border-radius:8px;margin:5px}
+video{width:100%;background:#000;border-radius:10px}
+input{margin:12px 0;max-width:100%}
+</style>
+</head>
+<body>
+<h1>🎬 SORIN STUDIO</h1>
+<p>EDITOR VIDEO GRATUIT</p>
+
+<section>
+<h3>01. Alege scenele tale</h3>
+<input type="file" id="files" accept="video/*" multiple>
+<div id="list"></div>
+</section>
+
+<section>
+<h3>02. Previzualizare</h3>
+<video id="player" controls playsinline></video>
+</section>
+
+<section>
+<h3>03. Montajul filmului</h3>
+<button onclick="playAll()">▶ Redă toate scenele</button>
+<button onclick="stopAll()">■ Oprește</button>
+<button onclick="exportFilm()">🎞 Exportă filmul</button>
+<p id="status">Alege videoclipurile din telefon.</p>
+</section>
+
+<script>
+const files=document.getElementById('files');
+const player=document.getElementById('player');
+const list=document.getElementById('list');
+const status=document.getElementById('status');
+let scenes=[],index=0,recording=false,recorder;
+
+files.onchange=()=>{
+ scenes=Array.from(files.files);
+ index=0;
+ showList();
+ if(scenes.length) loadScene(0);
+};
+
+function showList(){
+ list.innerHTML='';
+ scenes.forEach((f,i)=>{
+ const div=document.createElement('p');
+ div.textContent=(i+1)+'. '+f.name+' ';
+ const up=document.createElement('button');
+ up.textContent='↑';
+ up.onclick=()=>move(i,-1);
+ const down=document.createElement('button');
+ down.textContent='↓';
+ down.onclick=()=>move(i,1);
+ div.append(up,down);
+ list.append(div);
+ });
+ status.textContent=scenes.length+' scene selectate.';
+}
+
+function move(i,d){
+ const j=i+d;
+ if(j<0||j>=scenes.length)return;
+ [scenes[i],scenes[j]]=[scenes[j],scenes[i]];
+ showList();
+}
+
+function loadScene(i){
+ index=i;
+ player.src=URL.createObjectURL(scenes[i]);
+ player.load();
+}
+
+function playAll(){
+ if(!scenes.length)return;
+ index=0;
+ loadScene(index);
+ player.onended=()=>{
+ index++;
+ if(index<scenes.length){
+ loadScene(index);
+ player.play();
+ }else{
+ status.textContent='Filmul s-a terminat!';
+ }
+ };
+ player.play();
+}
+
+function stopAll(){
+ player.pause();
+ player.onended=null;
+ status.textContent='Redare oprită.';
+}
+
+async function exportFilm(){
+ if(!scenes.length)return;
+ const capture=player.captureStream||player.mozCaptureStream;
+ if(!capture){
+ status.textContent='Exportul nu este acceptat de acest browser.';
+ return;
+ }
+ try{
+ stopAll();
+ loadScene(0);
+ await new Promise(resolve=>{
+ player.onloadedmetadata=resolve;
+ });
+ const stream=capture.call(player);
+ recorder=new MediaRecorder(stream);
+ const chunks=[];
+ recorder.ondataavailable=e=>{
+ if(e.data.size)chunks.push(e.data);
+ };
+ recorder.onstop=()=>{
+ const blob=new Blob(chunks,{type:'video/webm'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='SORIN-STUDIO-FILM.webm';
+ a.click();
+ status.textContent='Export terminat! Verifică Descărcări.';
+ };
+ recorder.start();
+ recording=true;
+ index=0;
+ async function next(){
+ if(index>=scenes.length){
+ recorder.stop();
+ recording=false;
+ return;
+ }
+ player.src=URL.createObjectURL(scenes[index]);
+ await new Promise(resolve=>{
+ player.onloadedmetadata=resolve;
+ });
+ await player.play();
+ player.onended=()=>{
+ index++;
+ next();
+ };
+ }
+ next();
+ status.textContent='Se înregistrează filmul... Nu închide pagina.';
+ }catch(e){
+ status.textContent='Export nereușit. Încearcă alt browser.';
+ }
+}
+</script>
+</body>
+</html>
