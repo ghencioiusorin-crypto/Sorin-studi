@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SORIN STUDIO - Montaj video</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial;padding:18px}
+main{max-width:650px;margin:auto}
+h1{color:#55c7ff}
+section{background:#1d293b;padding:16px;border-radius:14px;margin:14px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:0;box-sizing:border-box}
+button{background:#168bd0;color:white;font-weight:bold}
+small{color:#c4d1e2}
+video{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 SORIN STUDIO</h1>
+<h2>Montaj video gratuit</h2>
+<p>Unește fotografii și videoclipuri într-un singur film.</p>
+
+<section>
+<label>1. Alege fotografii și videoclipuri</label>
+<input id="files" type="file" accept="image/*,video/*" multiple>
+<label>2. Durata fiecărei fotografii</label>
+<select id="duration">
+<option value="3">3 secunde</option>
+<option value="5" selected>5 secunde</option>
+<option value="8">8 secunde</option>
+<option value="10">10 secunde</option>
+</select>
+<label>3. Muzică de fundal (opțional)</label>
+<input id="music" type="file" accept="audio/*">
+<label>4. Titlul filmului (opțional)</label>
+<input id="heading" placeholder="Exemplu: SORIN - LEGEA STRĂZII">
+<button id="start">🎥 Creează filmul</button>
+<p id="status">Alege fișierele pentru a începe.</p>
+<video id="preview" controls playsinline></video>
+</section>
+<small>Montajul se face pe telefon. Fotografiile primesc mișcare de cameră, iar videoclipurile își păstrează mișcarea originală. Nu folosește credite sau abonament.</small>
+</main>
+
+<script>
+const filesInput=document.getElementById('files');
+const musicInput=document.getElementById('music');
+const statusText=document.getElementById('status');
+const preview=document.getElementById('preview');
+const button=document.getElementById('start');
+
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+
+button.onclick=async()=>{
+ const files=[...filesInput.files];
+ if(!files.length){statusText.textContent='Alege mai întâi fotografii sau videoclipuri.';return;}
+ if(!window.MediaRecorder){statusText.textContent='Browserul nu permite exportul video. Încearcă Chrome sau Brave actualizat.';return;}
+
+ button.disabled=true;
+ statusText.textContent='Pregătesc filmul...';
+
+ const canvas=document.createElement('canvas');
+ canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(25);
+ let audioContext=null;
+ let audioElement=null;
+
+ try{
+  if(musicInput.files[0]){
+   audioElement=new Audio(URL.createObjectURL(musicInput.files[0]));
+   audioElement.loop=true;
+   audioContext=new AudioContext();
+   const source=audioContext.createMediaElementSource(audioElement);
+   const destination=audioContext.createMediaStreamDestination();
+   source.connect(destination);
+   destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+   await audioContext.resume();
+   await audioElement.play();
+  }
+
+  const mimeTypes=['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm'];
+  const mime=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const finished=new Promise(resolve=>recorder.onstop=resolve);
+  recorder.start();
+
+  const title=document.getElementById('heading').value.trim();
+  function drawTitle(){
+   if(title){
+    ctx.fillStyle='rgba(0,0,0,.55)';
+    ctx.fillRect(0,canvas.height-90,canvas.width,90);
+    ctx.fillStyle='white';
+    ctx.font='bold 38px Arial';
+    ctx.textAlign='center';
+    ctx.fillText(title,canvas.width/2,canvas.height-35,1150);
+   }
+  }
+
+  function drawImage(img,zoom){
+   const scale=Math.max(canvas.width/img.width,canvas.height/img.height)*zoom;
+   const w=img.width*scale,h=img.height*scale;
+   ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  }
+
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   statusText.textContent='Adaug scena '+(i+1)+' din '+files.length+'...';
+
+   if(file.type.startsWith('image/')){
+    const img=new Image();
+    img.src=URL.createObjectURL(file);
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
+    const duration=Number(document.getElementById('duration').value)*1000;
+    const start=performance.now();
+    while(performance.now()-start<duration){
+     const progress=(performance.now()-start)/duration;
+     ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
+     drawImage(img,1+progress*.12);
+     drawTitle();
+     await wait(40);
+    }
+    URL.revokeObjectURL(img.src);
+   }else if(file.type.startsWith('video/')){
+    const vid=document.createElement('video');
+    vid.src=URL.createObjectURL(file);
+    vid.muted=true;
+    vid.playsInline=true;
+    await new Promise((resolve,reject)=>{vid.onloadeddata=resolve;vid.onerror=reject;});
+    await vid.play();
+    while(!vid.ended){
+     ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
+     const scale=Math.max(canvas.width/vid.videoWidth,canvas.height/vid.videoHeight);
+     const w=vid.videoWidth*scale,h=vid.videoHeight*scale;
+     ctx.drawImage(vid,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+     drawTitle();
+     await wait(40);
+    }
+    vid.pause();
+    URL.revokeObjectURL(vid.src);
+   }
+  }
+
+  recorder.stop();
+  await finished;
+  if(audioElement){audioElement.pause();audioElement.src='';}
+  stream.getTracks().forEach(t=>t.stop());
+  if(audioContext)await audioContext.close();
+
+  const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+  const url=URL.createObjectURL(blob);
+  preview.src=url;
+  const extension=(recorder.mimeType||'').includes('mp4')?'mp4':'webm';
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='SORIN-STUDIO.'+extension;
+  link.textContent='⬇️ Descarcă filmul';
+  link.style.display='block';
+  link.style.padding='16px';
+  link.style.background='#168bd0';
+  link.style.color='white';
+  link.style.marginTop='12px';
+  link.style.borderRadius='8px';
+  link.style.textAlign='center';
+  link.style.textDecoration='none';
+  document.querySelector('section').appendChild(link);
+  statusText.textContent='Film gata! Apasă pe „Descarcă filmul”.';
+ }catch(error){
+  statusText.textContent='Nu am putut crea filmul. Încearcă mai puține fișiere sau videoclipuri mai scurte.';
+  console.error(error);
+ }
+ button.disabled=false;
+};
+</script>
+</body>
+</html>
