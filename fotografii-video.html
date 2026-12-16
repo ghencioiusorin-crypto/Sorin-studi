@@ -4,23 +4,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SORIN STUDIO - Fotografii în video</title>
+<title>SORIN STUDIO - Video Cinematic</title>
 <style>
-body{margin:0;background:#101729;color:white;font-family:Arial;padding:20px}
+body{margin:0;background:#101729;color:white;font-family:Arial;padding:18px}
 main{max-width:650px;margin:auto;background:#1c2942;padding:20px;border-radius:16px}
 h1{color:#65c7ff}
-button,input{margin:10px 0;padding:12px;border-radius:9px}
+button,input,select{margin:10px 0;padding:12px;border-radius:9px}
 button{background:#168bd0;color:white;border:0;font-weight:bold}
 video{width:100%;margin-top:15px}
+canvas{display:none}
+a{color:#65c7ff}
 </style>
 </head>
 <body>
 <main>
 <h1>🎬 SORIN STUDIO</h1>
-<h2>Fotografii → Video</h2>
-<p>Alege fotografiile și creează un videoclip fără AI și fără credite.</p>
+<h2>Fotografii → Video Cinematic</h2>
+<p>Alege fotografiile și creează un film cu mișcare de cameră.</p>
 <input type="file" id="photos" accept="image/*" multiple>
-<p>Durata fiecărei fotografii:</p>
+<p>Durata fiecărei scene:</p>
 <select id="duration">
 <option value="3">3 secunde</option>
 <option value="4" selected>4 secunde</option>
@@ -28,61 +30,83 @@ video{width:100%;margin-top:15px}
 <option value="6">6 secunde</option>
 </select>
 <br>
-<button id="start">Creează videoclipul</button>
+<button id="start">🎥 Creează filmul</button>
 <p id="status">Alege fotografiile pentru început.</p>
 <video id="preview" controls playsinline></video>
-<a id="download" style="color:#65c7ff;display:block;margin-top:15px"></a>
+<a id="download"></a>
+<canvas id="canvas" width="1280" height="720"></canvas>
 </main>
 <script>
 const photos=document.getElementById('photos');
 const status=document.getElementById('status');
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
 const preview=document.getElementById('preview');
 const download=document.getElementById('download');
+
 document.getElementById('start').onclick=async()=>{
  const files=[...photos.files];
- if(!files.length){status.textContent='Alege cel puțin o fotografie.';return;}
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+ if(!files.length){status.textContent='Alege fotografii mai întâi.';return;}
+ if(!window.MediaRecorder||!canvas.captureStream){
  status.textContent='Browserul nu permite exportul video. Încearcă Chrome.';return;
  }
- const canvas=document.createElement('canvas');
- canvas.width=1280;canvas.height=720;
- const ctx=canvas.getContext('2d');
- const stream=canvas.captureStream(25);
+ const images=[];
+ status.textContent='Se pregătesc fotografiile...';
+ for(const file of files){
+  const img=new Image();
+  img.src=URL.createObjectURL(file);
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;img.onerror=reject;
+  });
+  images.push(img);
+ }
  let recorder;
+ const stream=canvas.captureStream(25);
  try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}
  catch(e){recorder=new MediaRecorder(stream);}
  const chunks=[];
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
  recorder.onstop=()=>{
- const blob=new Blob(chunks,{type:'video/webm'});
- const url=URL.createObjectURL(blob);
- preview.src=url;
- download.href=url;
- download.download='SORIN-STUDIO-FOTOGRAFII.webm';
- download.textContent='⬇ Descarcă videoclipul';
- status.textContent='Videoclipul este gata!';
+  const blob=new Blob(chunks,{type:'video/webm'});
+  const url=URL.createObjectURL(blob);
+  preview.src=url;
+  download.href=url;
+  download.download='SORIN-STUDIO-CINEMATIC.webm';
+  download.textContent='⬇ Descarcă filmul';
+  status.textContent='🎬 Filmul este gata!';
  };
  recorder.start();
  const seconds=Number(document.getElementById('duration').value);
- for(let i=0;i<files.length;i++){
-  status.textContent='Se creează scena '+(i+1)+' din '+files.length;
-  const img=new Image();
-  img.src=URL.createObjectURL(files[i]);
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
-  const frames=seconds*25;
+ const fps=25;
+ const frames=seconds*fps;
+ function draw(img,progress,index){
+  const base=Math.max(canvas.width/img.width,canvas.height/img.height);
+  const zoom=1+0.12*progress;
+  const w=img.width*base*zoom;
+  const h=img.height*base*zoom;
+  const direction=index%4;
+  const moveX=direction===0?-1:direction===1?1:0;
+  const moveY=direction===2?-1:direction===3?1:0;
+  const x=(canvas.width-w)/2+moveX*progress*35;
+  const y=(canvas.height-h)/2+moveY*progress*25;
+  ctx.drawImage(img,x,y,w,h);
+ }
+ for(let i=0;i<images.length;i++){
+  status.textContent='Se filmează scena '+(i+1)+' din '+images.length;
   for(let f=0;f<frames;f++){
-   const scale=1+0.08*f/frames;
-   const w=canvas.width*scale,h=canvas.height*scale;
-   const ratio=Math.max(w/img.width,h/img.height);
-   const dw=img.width*ratio,dh=img.height*ratio;
-   const x=(canvas.width-dw)/2,y=(canvas.height-dh)/2;
-   ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,x,y,dw,dh);
+   const p=f/(frames-1);
+   ctx.fillStyle='black';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   draw(images[i],p,i);
+   if(i>0&&f<15){
+    ctx.fillStyle='rgba(0,0,0,'+(1-f/15)+')';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+   }
    await new Promise(r=>setTimeout(r,40));
   }
-  URL.revokeObjectURL(img.src);
  }
  recorder.stop();
+ images.forEach(img=>URL.revokeObjectURL(img.src));
 };
 </script>
 </body>
