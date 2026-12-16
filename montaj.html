@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SORIN STUDIO - Montaj cu poveste</title>
+<style>
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;padding:18px}
+main{max-width:700px;margin:auto}
+h1{color:#55c7ff}
+.card{background:#1d293b;padding:18px;border-radius:14px;margin:16px 0}
+label{display:block;margin:14px 0 7px}
+input,button{box-sizing:border-box;width:100%;padding:13px;border-radius:9px;font-size:16px}
+button{background:#087fc2;color:white;border:0;margin-top:14px;font-weight:bold}
+video{width:100%;max-height:360px;background:#000;border-radius:10px;margin-top:12px}
+small{color:#c3d0df}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 SORIN STUDIO</h1>
+<h2>Film cu povestea ta</h2>
+<p>Adaugă filmul fără sunet și înregistrarea poveștii tale. Aplicația le unește într-un singur videoclip.</p>
+
+<div class="card">
+<label>1. Alege videoclipurile fără sunet</label>
+<input id="videos" type="file" accept="video/*" multiple>
+
+<label>2. Alege povestea înregistrată</label>
+<input id="audio" type="file" accept="audio/*">
+
+<button id="preview">Pregătește filmul</button>
+<video id="player" controls playsinline></video>
+<p id="status"><small>Alege videoclipurile și povestea.</small></p>
+<button id="export">Creează filmul cu voce</button>
+<a id="download" style="display:none;color:#55c7ff" download="sorin-studio.webm">Descarcă filmul final</a>
+</div>
+</main>
+<script>
+const videos=document.getElementById('videos');
+const audio=document.getElementById('audio');
+const player=document.getElementById('player');
+const status=document.getElementById('status');
+const download=document.getElementById('download');
+let recorder, chunks=[], stream, audioContext;
+
+document.getElementById('preview').onclick=()=>{
+ if(!videos.files.length || !audio.files.length){
+  status.textContent='Alege videoclipurile și înregistrarea poveștii.';
+  return;
+ }
+ player.src=URL.createObjectURL(videos.files[0]);
+ player.load();
+ status.textContent='Previzualizare pregătită. Apasă Creează filmul cu voce.';
+};
+
+document.getElementById('export').onclick=async()=>{
+ if(!videos.files.length || !audio.files.length){
+  status.textContent='Alege videoclipurile și înregistrarea poveștii.';
+  return;
+ }
+ if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+  status.textContent='Browserul nu permite exportul automat. Încearcă Chrome pe telefon.';
+  return;
+ }
+ try{
+  status.textContent='Pregătesc filmul... Nu închide pagina.';
+  const canvas=document.createElement('canvas');
+  canvas.width=1280; canvas.height=720;
+  const ctx=canvas.getContext('2d');
+  const videoStream=canvas.captureStream(25);
+  audioContext=new AudioContext();
+  const audioElement=new Audio();
+  audioElement.src=URL.createObjectURL(audio.files[0]);
+  audioElement.crossOrigin='anonymous';
+  const source=audioContext.createMediaElementSource(audioElement);
+  const destination=audioContext.createMediaStreamDestination();
+  source.connect(destination);
+  source.connect(audioContext.destination);
+  stream=new MediaStream([
+   ...videoStream.getVideoTracks(),
+   ...destination.stream.getAudioTracks()
+  ]);
+  const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+   ? 'video/webm;codecs=vp9,opus':'video/webm';
+  recorder=new MediaRecorder(stream,{mimeType:mime});
+  chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:'video/webm'});
+   download.href=URL.createObjectURL(blob);
+   download.style.display='block';
+   download.textContent='⬇ Descarcă filmul final';
+   status.textContent='Filmul este gata!';
+  };
+  const files=Array.from(videos.files);
+  let index=0;
+  const clip=document.createElement('video');
+  clip.muted=true;
+  clip.playsInline=true;
+  clip.src=URL.createObjectURL(files[index]);
+  await new Promise((resolve,reject)=>{
+   clip.onloadeddata=resolve; clip.onerror=reject;
+  });
+  const draw=()=>{
+   if(clip.readyState>=2){
+    ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
+    const scale=Math.min(canvas.width/clip.videoWidth,canvas.height/clip.videoHeight);
+    const w=clip.videoWidth*scale,h=clip.videoHeight*scale;
+    ctx.drawImage(clip,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+   }
+   if(!clip.ended) requestAnimationFrame(draw);
+  };
+  recorder.start();
+  await audioContext.resume();
+  await audioElement.play();
+  draw();
+  await clip.play();
+  for(let i=0;i<files.length;i++){
+   if(i>0){
+    clip.src=URL.createObjectURL(files[i]);
+    await new Promise(resolve=>clip.onloadeddata=resolve);
+    await clip.play();
+   }
+   await new Promise(resolve=>{
+    clip.onended=resolve;
+    if(clip.ended)resolve();
+   });
+  }
+  recorder.stop();
+  audioElement.pause();
+ }catch(e){
+  status.textContent='Nu s-a putut crea filmul. Încearcă un videoclip mai scurt și format MP3 pentru poveste.';
+  if(recorder && recorder.state!=='inactive')recorder.stop();
+ }
+};
+</script>
+</body>
+</html>
