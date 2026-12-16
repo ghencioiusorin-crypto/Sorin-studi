@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SORIN STUDIO - Film lung</title>
+<style>
+body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial}
+main{max-width:650px;margin:auto}
+section{background:#1d2940;padding:18px;border-radius:14px;margin:15px 0}
+h1{color:#f5c451}
+label{display:block;margin:14px 0 7px}
+input,textarea,select,button{box-sizing:border-box;width:100%;padding:13px;border-radius:8px;margin:5px 0}
+textarea{height:130px}
+button{background:#e8ad35;border:0;font-weight:bold;font-size:16px}
+small{color:#c5d0e0}
+canvas{width:100%;background:#000}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 SORIN STUDIO</h1>
+<h2>Atelier pentru filme lungi</h2>
+<p>Transformă fotografiile și videoclipurile tale într-un film.</p>
+
+<section>
+<h3>1. Povestea ta</h3>
+<label>Scrie sau lipește povestea</label>
+<textarea id="story" placeholder="Scrie povestea filmului aici..."></textarea>
+</section>
+
+<section>
+<h3>2. Materialele filmului</h3>
+<label>Alege fotografii și videoclipuri din telefon</label>
+<input id="files" type="file" accept="image/*,video/*" multiple>
+<label>Cât să dureze fiecare fotografie?</label>
+<select id="duration">
+<option value="5">5 secunde</option>
+<option value="10">10 secunde</option>
+<option value="20">20 secunde</option>
+<option value="30">30 secunde</option>
+<option value="60">1 minut</option>
+</select>
+<label>Titlul filmului</label>
+<input id="title" value="SORIN — LEGEA STRĂZII">
+</section>
+
+<section>
+<h3>3. Creează filmul</h3>
+<canvas id="screen" width="1280" height="720"></canvas>
+<p id="status">Alege materialele pentru film.</p>
+<button id="start">CREEAZĂ FILMUL</button>
+<a id="download" style="display:none;color:#f5c451" download="sorin-film.webm">Descarcă filmul</a>
+</section>
+<small>Fotografiile primesc efect de mișcare. Videoclipurile își păstrează mișcarea originală. Filmele foarte lungi pot depăși memoria telefonului. Încearcă întâi un film scurt.</small>
+</main>
+<script>
+const files=document.getElementById('files');
+const canvas=document.getElementById('screen');
+const ctx=canvas.getContext('2d');
+const status=document.getElementById('status');
+const start=document.getElementById('start');
+const download=document.getElementById('download');
+
+start.onclick=async()=>{
+ const items=[...files.files];
+ if(!items.length){status.textContent='Alege mai întâi fotografii sau videoclipuri.';return;}
+ if(!canvas.captureStream||!window.MediaRecorder){status.textContent='Browserul nu permite crearea filmului. Încearcă în Chrome.';return;}
+ start.disabled=true;
+ download.style.display='none';
+ const stream=canvas.captureStream(25);
+ let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}
+ catch(e){recorder=new MediaRecorder(stream);}
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{
+  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+  download.href=url;
+  download.style.display='block';
+  download.textContent='⬇ Descarcă filmul';
+  status.textContent='Filmul este gata!';
+  start.disabled=false;
+ };
+ recorder.start();
+ const seconds=Number(document.getElementById('duration').value);
+ const title=document.getElementById('title').value;
+ for(let i=0;i<items.length;i++){
+  const file=items[i];
+  status.textContent='Se pregătește scena '+(i+1)+' din '+items.length;
+  if(file.type.startsWith('image/')){
+   const img=new Image();
+   const url=URL.createObjectURL(file);
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+   const end=Date.now()+seconds*1000;
+   while(Date.now()<end){
+    const p=1-(end-Date.now())/(seconds*1000);
+    ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);
+    const scale=1.05+p*.12;
+    const w=img.width*scale,h=img.height*scale;
+    const fit=Math.max(1280/w,720/h);
+    ctx.drawImage(img,(1280-w*fit)/2,(720-h*fit)/2,w*fit,h*fit);
+    ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,620,1280,100);
+    ctx.fillStyle='white';ctx.font='bold 42px Arial';ctx.fillText(title,45,680);
+    await new Promise(r=>setTimeout(r,40));
+   }
+   URL.revokeObjectURL(url);
+  }else if(file.type.startsWith('video/')){
+   const video=document.createElement('video');
+   const url=URL.createObjectURL(file);
+   video.src=url;video.muted=true;video.playsInline=true;
+   await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject;});
+   await video.play();
+   while(!video.ended){
+    ctx.drawImage(video,0,0,1280,720);
+    await new Promise(r=>setTimeout(r,40));
+   }
+   video.pause();URL.revokeObjectURL(url);
+  }
+ }
+ recorder.stop();
+};
+</script>
+</body>
+</html>
