@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SORIN STUDIO - Fotografii în video</title>
+<style>
+body{margin:0;background:#101729;color:white;font-family:Arial;padding:20px}
+main{max-width:650px;margin:auto;background:#1c2942;padding:20px;border-radius:16px}
+h1{color:#65c7ff}
+button,input{margin:10px 0;padding:12px;border-radius:9px}
+button{background:#168bd0;color:white;border:0;font-weight:bold}
+video{width:100%;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 SORIN STUDIO</h1>
+<h2>Fotografii → Video</h2>
+<p>Alege fotografiile și creează un videoclip fără AI și fără credite.</p>
+<input type="file" id="photos" accept="image/*" multiple>
+<p>Durata fiecărei fotografii:</p>
+<select id="duration">
+<option value="3">3 secunde</option>
+<option value="4" selected>4 secunde</option>
+<option value="5">5 secunde</option>
+<option value="6">6 secunde</option>
+</select>
+<br>
+<button id="start">Creează videoclipul</button>
+<p id="status">Alege fotografiile pentru început.</p>
+<video id="preview" controls playsinline></video>
+<a id="download" style="color:#65c7ff;display:block;margin-top:15px"></a>
+</main>
+<script>
+const photos=document.getElementById('photos');
+const status=document.getElementById('status');
+const preview=document.getElementById('preview');
+const download=document.getElementById('download');
+document.getElementById('start').onclick=async()=>{
+ const files=[...photos.files];
+ if(!files.length){status.textContent='Alege cel puțin o fotografie.';return;}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+ status.textContent='Browserul nu permite exportul video. Încearcă Chrome.';return;
+ }
+ const canvas=document.createElement('canvas');
+ canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(25);
+ let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}
+ catch(e){recorder=new MediaRecorder(stream);}
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{
+ const blob=new Blob(chunks,{type:'video/webm'});
+ const url=URL.createObjectURL(blob);
+ preview.src=url;
+ download.href=url;
+ download.download='SORIN-STUDIO-FOTOGRAFII.webm';
+ download.textContent='⬇ Descarcă videoclipul';
+ status.textContent='Videoclipul este gata!';
+ };
+ recorder.start();
+ const seconds=Number(document.getElementById('duration').value);
+ for(let i=0;i<files.length;i++){
+  status.textContent='Se creează scena '+(i+1)+' din '+files.length;
+  const img=new Image();
+  img.src=URL.createObjectURL(files[i]);
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
+  const frames=seconds*25;
+  for(let f=0;f<frames;f++){
+   const scale=1+0.08*f/frames;
+   const w=canvas.width*scale,h=canvas.height*scale;
+   const ratio=Math.max(w/img.width,h/img.height);
+   const dw=img.width*ratio,dh=img.height*ratio;
+   const x=(canvas.width-dw)/2,y=(canvas.height-dh)/2;
+   ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,x,y,dw,dh);
+   await new Promise(r=>setTimeout(r,40));
+  }
+  URL.revokeObjectURL(img.src);
+ }
+ recorder.stop();
+};
+</script>
+</body>
+</html>
